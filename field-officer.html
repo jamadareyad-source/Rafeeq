@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>واجهة رجل الأمن – منصة رفيق</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+
+<body>
+  <div class="mobile-nav-overlay" onclick="toggleMobileMenu()"></div>
+  <nav>
+    <div class="brand">
+      <img src="Rafeeq/Rafeeq Logo.png" alt="شعار رفيق">
+      <span>منصة رفيق</span>
+    </div>
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="القائمة">☰</button>
+    <div>
+      <a href="index.html">الرئيسية</a>
+      <a href="features.html">المزايا</a>
+      <a href="dashboard.html">لوحة التحكم</a>
+      <a href="scan.html">مسح QR</a>
+      <a href="pilgrim-app.html">تطبيق الحاج</a>
+      <a href="campaign-admin.html">مسؤول الحملة</a>
+      <a href="field-officer.html" class="active">رجل الأمن</a>
+      <a href="health-staff.html">موظف الصحة</a>
+      <a href="loginPage.html">تسجيل الدخول</a>
+    </div>
+  </nav>
+  <script>
+    function toggleMobileMenu() {
+      document.querySelector('nav > div:last-child').classList.toggle('open');
+      document.querySelector('.mobile-nav-overlay').classList.toggle('open');
+    }
+  </script>
+
+  <div class="container">
+    <header class="page-header">
+      <div class="page-header-main">
+        <div class="chip">🛡️ واجهة رجل الأمن الميداني</div>
+        <h1>التحقق الميداني + مواقع البلاغات</h1>
+        <p class="page-intro">
+          مسح هوية الحاج عبر QR، التحقق الفوري، وعرض موقع البلاغ على الخريطة لتوجيه الاستجابة.
+        </p>
+      </div>
+      <div class="page-header-meta">
+        <div id="clock">—</div>
+        <div>بيانات تجريبية – Demo</div>
+      </div>
+    </header>
+
+    <!-- بطاقة رجل الأمن -->
+    <section class="card officer-card">
+      <div class="officer-header">
+        <div>
+          <div class="officer-name">العريف / خالد العتيبي</div>
+          <div class="officer-meta">
+            <span>الجهة: الأمن العام</span>
+            <span>القطاع: إدارة الحج</span>
+            <span>نقطة التفتيش: منى – بوابة 5</span>
+          </div>
+        </div>
+        <div class="officer-badges">
+          <span class="chip">الدور: ميداني</span>
+          <span class="chip">الجهاز: هاتف ميداني</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- مؤشرات سريعة -->
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-label">تحققات اليوم</div>
+        <div class="kpi-value"><span id="kpi-verifications">0</span></div>
+        <div class="kpi-trend">ضمن نقطة التفتيش</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">بلاغات نشطة حولك</div>
+        <div class="kpi-value"><span id="kpi-incidents">0</span></div>
+        <div class="kpi-trend">حسب نطاق 2 كم (محاكاة)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">آخر عملية</div>
+        <div class="kpi-value"><span id="kpi-last">—</span></div>
+        <div class="kpi-trend" id="kpi-last-meta">بانتظار</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">متوسط زمن التحقق</div>
+        <div class="kpi-value"><span id="kpi-avg">3.2</span> ث</div>
+        <div class="kpi-trend">الهدف ≤ 5 ث</div>
+      </article>
+    </section>
+
+    <section class="scan-layout">
+      <!-- مسح QR / تحقق -->
+      <div class="scan-panel">
+        <h2 class="section-title">مسح QR للتحقق من الهوية</h2>
+
+        <div class="qr-box">
+          <div id="reader" style="min-height:260px;"></div>
+        </div>
+
+        <div class="scan-actions">
+          <button class="btn btn-primary" id="btn-start">▶ بدء المسح</button>
+          <button class="btn btn-ghost" id="btn-stop">⏹ إيقاف</button>
+        </div>
+
+        <div class="card" style="margin-top:0.75rem;">
+          <div class="section-title" style="margin-top:0;">إدخال يدوي (Fallback)</div>
+          <div class="form-row">
+            <input id="manual-id" class="input" placeholder="مثال: P001">
+            <button class="btn btn-ghost" id="btn-manual">تحقق</button>
+          </div>
+          <div class="hint">إذا الكاميرا ما اشتغلت، استخدم الإدخال اليدوي.</div>
+        </div>
+
+        <div class="card verify-result" id="verify-card" style="display:none;">
+          <div class="result-head">
+            <div class="result-title">نتيجة التحقق</div>
+            <span class="badge" id="verify-badge">—</span>
+          </div>
+          <div class="result-body" id="verify-body"></div>
+
+          <div class="scan-actions" style="margin-top:0.7rem;">
+            <button class="btn btn-primary" id="btn-allow">✔ يسمح بالعبور</button>
+            <button class="btn btn-ghost" id="btn-refer">↗ إحالة/تدقيق</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- موقع البلاغ + خريطة -->
+      <div class="card">
+        <div class="incident-head">
+          <h2 class="section-title" style="margin-top:0;">موقع البلاغ (محاكاة)</h2>
+          <button class="btn btn-ghost" id="btn-new-incident">🔄 بلاغ جديد</button>
+        </div>
+
+        <div class="incident-card" id="incident-card">
+          <div class="incident-row">
+            <span class="chip" id="incident-type">🚨 مفقود</span>
+            <span class="incident-meta" id="incident-time">منذ 3 دقائق</span>
+          </div>
+          <div class="incident-title" id="incident-title">حاج مفقود – منى – بوابة 5</div>
+          <div class="incident-desc" id="incident-desc">
+            آخر ظهور قرب بوابة 5. مطلوب توجيه دورية ميدانية ونقطة تجمّع قريبة.
+          </div>
+          <div class="incident-actions">
+            <button class="btn btn-primary" id="btn-route">🧭 توجيه للموقع</button>
+            <button class="btn btn-ghost" id="btn-update-loc">📍 تحديث موقعي</button>
+          </div>
+        </div>
+
+        <div class="map-box officer-map" id="map">
+          <div class="map-grid"></div>
+
+          <!-- Pin البلاغ -->
+          <div class="map-pin" id="incident-pin" style="top: 34%; right: 28%;"></div>
+          <div class="map-label" id="incident-label" style="top: 28%; right: 20%;">منى – بوابة 5</div>
+
+          <!-- Pin رجل الأمن -->
+          <div class="map-pin green" id="officer-pin" style="top: 60%; right: 55%;"></div>
+          <div class="map-label" id="officer-label" style="top: 54%; right: 47%;">موقعي الحالي</div>
+        </div>
+
+        <div class="hint" id="route-hint">اضغط “توجيه للموقع” لعرض اتجاه مبدئي (محاكاة).</div>
+
+        <h2 class="section-title">سجل آخر العمليات</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>النوع</th>
+                <th>المرجع</th>
+                <th>الموقع</th>
+                <th>النتيجة</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>رفيق – واجهة رجل الأمن (Demo)</footer>
+
+  <script>
+    // ===== بيانات تجريبية للتحقق =====
+    const LOCAL_PILGRIMS = {
+      "P001": { name: "أحمد خان", nationality: "باكستان", housing: "منى – مخيم C12", campaign: "حملة النور", status: "OK" },
+      "P002": { name: "محمد ياسين", nationality: "مصر", housing: "عرفات – A5", campaign: "قافلة الروضة", status: "FLAGGED" },
+      "P003": { name: "فاطمة علي", nationality: "إندونيسيا", housing: "منى – C12", campaign: "حملة النور", status: "OK" }
+    };
+
+    // ===== تخزين محلي لسجل العمليات =====
+    const LOG_KEY = "RAFEQ_FIELD_LOG_v1";
+    const KPI_KEY = "RAFEQ_FIELD_KPI_v1";
+
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); } catch { return []; }
+    }
+    function saveLogs(arr) { localStorage.setItem(LOG_KEY, JSON.stringify(arr)); }
+
+    function loadKPIs() {
+      try { return JSON.parse(localStorage.getItem(KPI_KEY) || '{"verifications":0,"avg":3.2}'); }
+      catch { return { verifications: 0, avg: 3.2 }; }
+    }
+    function saveKPIs(k) { localStorage.setItem(KPI_KEY, JSON.stringify(k)); }
+
+    let logs = loadLogs();
+    let kpis = loadKPIs();
+
+    let scanner = null;
+    let lastId = null;
+
+    // ===== الساعة =====
+    function hhmm() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    }
+    function tickClock() {
+      const el = document.getElementById("clock");
+      el.textContent = "الوقت: " + hhmm();
+    }
+
+    // ===== تحديث الواجهة =====
+    function renderKPIs() {
+      document.getElementById("kpi-verifications").textContent = kpis.verifications;
+      // محاكاة بلاغات قريبة (تتغير)
+      document.getElementById("kpi-incidents").textContent = 2 + Math.floor(Math.random()*3);
+      document.getElementById("kpi-avg").textContent = (kpis.avg).toFixed(1);
+
+      document.getElementById("kpi-last").textContent = lastId ? lastId : "—";
+      document.getElementById("kpi-last-meta").textContent = lastId ? ("آخر تحديث: " + hhmm()) : "بانتظار";
+    }
+
+    function badgeHTML(ok) {
+      return ok
+        ? '<span class="badge badge-success">✔ مطابق</span>'
+        : '<span class="badge badge-error">❌ إحالة</span>';
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById("log-body");
+      const view = logs.slice().reverse().slice(0, 10);
+      tbody.innerHTML = view.map(l => `
+        <tr>
+          <td>${l.time}</td>
+          <td>${l.type}</td>
+          <td>${l.ref}</td>
+          <td>${l.location}</td>
+          <td>${l.result}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--text-muted);">لا توجد عمليات بعد.</td></tr>`;
+    }
+
+    function addLog(entry) {
+      logs.push(entry);
+      if (logs.length > 120) logs.shift();
+      saveLogs(logs);
+      renderLogs();
+    }
+
+    // ===== التحقق =====
+    function showVerifyResult(id, data) {
+      const card = document.getElementById("verify-card");
+      const body = document.getElementById("verify-body");
+      const badge = document.getElementById("verify-badge");
+
+      card.style.display = "block";
+      lastId = id;
+
+      const ok = data.status === "OK";
+      badge.className = "badge " + (ok ? "badge-success" : "badge-error");
+      badge.textContent = ok ? "مطابق" : "يتطلب إحالة";
+
+      body.innerHTML = `
+        <div><strong>الهوية:</strong> ${id}</div>
+        <div><strong>الاسم:</strong> ${data.name}</div>
+        <div><strong>الجنسية:</strong> ${data.nationality}</div>
+        <div><strong>السكن:</strong> ${data.housing}</div>
+        <div><strong>الحملة:</strong> ${data.campaign}</div>
+        <div><strong>الحالة:</strong> ${data.status}</div>
+      `;
+
+      // محاكاة زمن تحقق
+      const delta = (Math.random() - 0.5) * 0.4;
+      kpis.avg = Math.min(4.5, Math.max(2.6, kpis.avg + delta));
+      saveKPIs(kpis);
+      renderKPIs();
+    }
+
+    function verifyId(id) {
+      const norm = (id || "").trim().toUpperCase();
+      if (!norm) return;
+
+      const data = LOCAL_PILGRIMS[norm];
+      if (data) {
+        showVerifyResult(norm, data);
+        // إيقاف المسح بعد نجاح
+        if (scanner) scanner.stop().catch(()=>{});
+      } else {
+        const card = document.getElementById("verify-card");
+        const body = document.getElementById("verify-body");
+        const badge = document.getElementById("verify-badge");
+        card.style.display = "block";
+        badge.className = "badge badge-error";
+        badge.textContent = "غير موجود";
+        body.innerHTML = `<div style="color:#b91c1c;"><strong>❌ لا يوجد حاج بهذا الرقم (Demo)</strong></div>`;
+        lastId = norm;
+        renderKPIs();
+      }
+    }
+
+    // ===== QR =====
+    async function startScan() {
+      try {
+        if (!scanner) scanner = new Html5Qrcode("reader");
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: 250 },
+          (decodedText) => {
+            const id = (decodedText || "").trim();
+            verifyId(id);
+          }
+        );
+      } catch (e) {
+        const card = document.getElementById("verify-card");
+        card.style.display = "block";
+        document.getElementById("verify-badge").className = "badge badge-error";
+        document.getElementById("verify-badge").textContent = "خطأ كاميرا";
+        document.getElementById("verify-body").innerHTML =
+          `<div style="color:#b91c1c;"><strong>تعذر تشغيل الكاميرا.</strong><br>استخدم الإدخال اليدوي.</div>`;
+      }
+    }
+
+    async function stopScan() {
+      try { if (scanner) await scanner.stop(); } catch {}
+    }
+
+    // ===== البلاغ + الخريطة =====
+    const INCIDENTS = [
+      { type: "🚨 مفقود", title: "حاج مفقود – منى – بوابة 5", label: "منى – بوابة 5", top: 34, right: 28,
+        desc: "آخر ظهور قرب بوابة 5. مطلوب توجيه دورية ميدانية ونقطة تجمّع قريبة.", age: "منذ 3 دقائق" },
+      { type: "⚕️ حالة صحية", title: "بلاغ صحي – عرفات – المنطقة B", label: "عرفات – المنطقة B", top: 52, right: 18,
+        desc: "حالة إغماء مشتبه بها. الرجاء تأمين المسار وإبلاغ الهلال الأحمر.", age: "منذ 1 دقيقة" },
+      { type: "⚠️ ازدحام", title: "ازدحام شديد – الجمرات – المدخل العلوي", label: "الجمرات – مدخل علوي", top: 38, right: 68,
+        desc: "تكدس في المسار الرئيسي. يلزم توجيه الحشود لمسار بديل.", age: "منذ 6 دقائق" },
+      { type: "🛡️ بلاغ أمني", title: "بلاغ أمني – مزدلفة – مخيم 12", label: "مزدلفة – مخيم 12", top: 66, right: 56,
+        desc: "سلوك مريب بالقرب من المخيم. يلزم التحقق الميداني.", age: "منذ 2 دقائق" }
+    ];
+
+    let currentIncident = INCIDENTS[0];
+
+    function setIncident(inc) {
+      currentIncident = inc;
+      document.getElementById("incident-type").textContent = inc.type;
+      document.getElementById("incident-title").textContent = inc.title;
+      document.getElementById("incident-desc").textContent = inc.desc;
+      document.getElementById("incident-time").textContent = inc.age;
+
+      const pin = document.getElementById("incident-pin");
+      const lab = document.getElementById("incident-label");
+      pin.style.top = inc.top + "%";
+      pin.style.right = inc.right + "%";
+      lab.style.top = (inc.top - 6) + "%";
+      lab.style.right = (inc.right - 8) + "%";
+      lab.textContent = inc.label;
+
+      // سجل كبلاغ ظهر في الواجهة (محاكاة)
+      addLog({
+        time: hhmm(),
+        type: "بلاغ",
+        ref: inc.type.replace(" ", "") + " – " + inc.label,
+        location: inc.label,
+        result: '<span class="badge badge-error">نشط</span>'
+      });
+      renderKPIs();
+    }
+
+    function moveOfficerPin() {
+      const pin = document.getElementById("officer-pin");
+      const lab = document.getElementById("officer-label");
+      // حركة عشوائية بسيطة حول نقطة
+      const baseTop = 60, baseRight = 55;
+      const t = baseTop + (Math.random()*6 - 3);
+      const r = baseRight + (Math.random()*6 - 3);
+      pin.style.top = t + "%";
+      pin.style.right = r + "%";
+      lab.style.top = (t - 6) + "%";
+      lab.style.right = (r - 8) + "%";
+      lab.textContent = "موقعي الحالي (محدث)";
+    }
+
+    function routeHint() {
+      const hint = document.getElementById("route-hint");
+      hint.textContent = `🧭 (محاكاة) تم إنشاء مسار من موقعك إلى: ${currentIncident.label}`;
+      hint.style.color = "#065f46";
+    }
+
+    // ===== إجراءات النتيجة =====
+    function allowPass() {
+      if (!lastId) return;
+      kpis.verifications += 1;
+      saveKPIs(kpis);
+
+      addLog({
+        time: hhmm(),
+        type: "تحقق",
+        ref: lastId,
+        location: "منى – بوابة 5",
+        result: '<span class="badge badge-success">✔ يسمح</span>'
+      });
+
+      renderKPIs();
+    }
+
+    function referCase() {
+      if (!lastId) return;
+      kpis.verifications += 1;
+      saveKPIs(kpis);
+
+      addLog({
+        time: hhmm(),
+        type: "تحقق",
+        ref: lastId,
+        location: "منى – بوابة 5",
+        result: '<span class="badge badge-error">❌ إحالة</span>'
+      });
+
+      renderKPIs();
+    }
+
+    // ===== تشغيل الصفحة =====
+    document.addEventListener("DOMContentLoaded", () => {
+      tickClock();
+      setInterval(tickClock, 15000);
+
+      renderKPIs();
+      renderLogs();
+      setIncident(currentIncident);
+
+      document.getElementById("btn-start").addEventListener("click", startScan);
+      document.getElementById("btn-stop").addEventListener("click", stopScan);
+
+      document.getElementById("btn-manual").addEventListener("click", () => {
+        const id = document.getElementById("manual-id").value;
+        verifyId(id);
+      });
+
+      document.getElementById("btn-allow").addEventListener("click", allowPass);
+      document.getElementById("btn-refer").addEventListener("click", referCase);
+
+      document.getElementById("btn-new-incident").addEventListener("click", () => {
+        const inc = INCIDENTS[Math.floor(Math.random()*INCIDENTS.length)];
+        setIncident(inc);
+      });
+
+      document.getElementById("btn-update-loc").addEventListener("click", moveOfficerPin);
+      document.getElementById("btn-route").addEventListener("click", routeHint);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مسؤول الحملة – منصة رفيق</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+
+<body>
+  <div class="mobile-nav-overlay" onclick="toggleMobileMenu()"></div>
+  <nav>
+    <div class="brand">
+      <img src="Rafeeq/Rafeeq Logo.png" alt="شعار رفيق">
+      <span>منصة رفيق</span>
+    </div>
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="القائمة">☰</button>
+    <div>
+      <a href="index.html">الرئيسية</a>
+      <a href="features.html">المزايا</a>
+      <a href="dashboard.html">لوحة التحكم</a>
+      <a href="scan.html">مسح QR</a>
+      <a href="pilgrim-app.html">تطبيق الحاج</a>
+      <a href="campaign-admin.html" class="active">مسؤول الحملة</a>
+      <a href="field-officer.html">رجل الأمن</a>
+      <a href="health-staff.html">موظف الصحة</a>
+      <a href="loginPage.html">تسجيل الدخول</a>
+    </div>
+  </nav>
+  <script>
+    function toggleMobileMenu() {
+      document.querySelector('nav > div:last-child').classList.toggle('open');
+      document.querySelector('.mobile-nav-overlay').classList.toggle('open');
+    }
+  </script>
+
+  <div class="container">
+    <header class="page-header">
+      <div class="page-header-main">
+        <div class="chip">🧑‍✈️ واجهة تشغيل الحملة</div>
+        <h1>مسؤول الحملة</h1>
+        <p class="page-intro">
+          إدارة الحجاج، التحقق السريع عبر QR، متابعة الحضور، وإرسال التنبيهات حسب الموقع.
+        </p>
+      </div>
+      <div class="page-header-meta">
+        <div>بيانات تجريبية – Demo</div>
+        <div id="now-time">—</div>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-label">إجمالي الحجاج</div>
+        <div class="kpi-value"><span id="kpi-total">0</span></div>
+        <div class="kpi-trend">ضمن الحملة</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">حاضرون الآن</div>
+        <div class="kpi-value"><span id="kpi-present">0</span></div>
+        <div class="kpi-trend">تم التحقق من وجودهم</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">مفقودون / غير مؤكدين</div>
+        <div class="kpi-value"><span id="kpi-missing">0</span></div>
+        <div class="kpi-trend">يتطلب متابعة</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">آخر عملية مسح</div>
+        <div class="kpi-value"><span id="kpi-last-scan">—</span></div>
+        <div class="kpi-trend" id="kpi-last-scan-meta">بانتظار مسح</div>
+      </article>
+    </section>
+
+    <section class="scan-layout">
+      <!-- مسح QR -->
+      <div class="scan-panel">
+        <h2 class="section-title">مسح QR للحاج</h2>
+
+        <div class="qr-box" id="qr-box">
+          <div id="reader" style="min-height:260px;"></div>
+        </div>
+
+        <div class="scan-actions">
+          <button class="btn btn-primary" id="btn-start-scan">▶ بدء المسح</button>
+          <button class="btn btn-ghost" id="btn-stop-scan">⏹ إيقاف</button>
+        </div>
+
+        <div class="card" style="margin-top:0.75rem;">
+          <div class="section-title" style="margin-top:0;">إدخال يدوي (Fallback)</div>
+          <div class="form-row">
+            <input id="manual-id" class="input" placeholder="مثال: P001 أو P-10293">
+            <button class="btn btn-ghost" id="btn-manual">تحقق</button>
+          </div>
+          <div class="hint">إذا الكاميرا ما اشتغلت على Replit، استخدم الإدخال اليدوي.</div>
+        </div>
+
+        <div class="card" id="scan-result" style="display:none; margin-top:0.75rem;">
+          <div class="result-head">
+            <div class="result-title">نتيجة المسح</div>
+            <div class="badge" id="result-badge">—</div>
+          </div>
+          <div id="result-body" class="result-body"></div>
+
+          <div class="scan-actions" style="margin-top:0.7rem;">
+            <button class="btn btn-primary" id="btn-checkin">تسجيل حضور</button>
+            <button class="btn btn-ghost" id="btn-checkout">تسجيل خروج</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- إدارة الحجاج -->
+      <div class="card">
+        <h2 class="section-title" style="margin-top:0;">الحجاج (بحث وإدارة)</h2>
+
+        <div class="form-row" style="margin-bottom:0.6rem;">
+          <input id="search" class="input" placeholder="ابحث بالاسم أو رقم الحاج أو الجنسية…">
+          <select id="filter" class="input">
+            <option value="all">الكل</option>
+            <option value="present">حاضر</option>
+            <option value="missing">غير مؤكد</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم</th>
+                <th>الاسم</th>
+                <th>الجنسية</th>
+                <th>السكن</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="pilgrims-body"></tbody>
+          </table>
+        </div>
+
+        <h2 class="section-title">سجل الحضور (آخر العمليات)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>الحاج</th>
+                <th>الإجراء</th>
+                <th>الموقع</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+
+        <h2 class="section-title">تنبيه جماعي (محاكاة)</h2>
+        <div class="form-row">
+          <select id="broadcast-type" class="input">
+            <option value="bus">🚌 موعد الحافلات</option>
+            <option value="meet">📍 نقطة تجمع</option>
+            <option value="warn">⚠ تنبيه ازدحام</option>
+            <option value="general">🔔 تنبيه عام</option>
+          </select>
+          <button class="btn btn-primary" id="btn-broadcast">إرسال</button>
+        </div>
+        <div class="hint" id="broadcast-hint"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>رفيق – واجهة مسؤول الحملة (Demo)</footer>
+
+  <script>
+    // ======= بيانات تجريبية + تخزين محلي =======
+    const STORAGE_KEY = "RAFEQ_CAMPAIGN_DATA_v1";
+
+    const DEFAULT_DATA = {
+      campaign: {
+        name: "قافلة النور",
+        housing: "منى – مخيم C12",
+        group: "المجموعة A",
+      },
+      pilgrims: [
+        { id: "P001", name: "أحمد خان", nationality: "باكستان", housing: "منى – C12", status: "missing", lastSeen: null },
+        { id: "P002", name: "محمد ياسين", nationality: "مصر",      housing: "عرفات – A5", status: "missing", lastSeen: null },
+        { id: "P003", name: "Fatima Ali", nationality: "Indonesia", housing: "منى – C12", status: "missing", lastSeen: null },
+        { id: "P004", name: "Omar Hassan", nationality: "Turkey",   housing: "منى – C12", status: "missing", lastSeen: null },
+      ],
+      logs: []
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let DATA = loadData();
+    let scanner = null;
+    let lastScannedId = null;
+
+    // ======= أدوات =======
+    function nowHHMM() {
+      const d = new Date();
+      const h = String(d.getHours()).padStart(2, "0");
+      const m = String(d.getMinutes()).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function updateClock() {
+      const el = document.getElementById("now-time");
+      if (el) el.textContent = "الوقت: " + nowHHMM();
+    }
+
+    function findPilgrim(id) {
+      const norm = (id || "").trim().replace(/\s+/g, "").toUpperCase();
+      return DATA.pilgrims.find(p => p.id.toUpperCase() === norm || ("P-" + p.id.substring(1)).toUpperCase() === norm);
+    }
+
+    function statusBadge(status) {
+      if (status === "present") return '<span class="badge badge-success">حاضر</span>';
+      return '<span class="badge badge-error">غير مؤكد</span>';
+    }
+
+    function renderKPIs() {
+      const total = DATA.pilgrims.length;
+      const present = DATA.pilgrims.filter(p => p.status === "present").length;
+      const missing = total - present;
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-present").textContent = present;
+      document.getElementById("kpi-missing").textContent = missing;
+
+      document.getElementById("kpi-last-scan").textContent = lastScannedId ? lastScannedId : "—";
+      document.getElementById("kpi-last-scan-meta").textContent = lastScannedId ? ("آخر تحديث: " + nowHHMM()) : "بانتظار مسح";
+    }
+
+    function renderPilgrims() {
+      const tbody = document.getElementById("pilgrims-body");
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const filter = document.getElementById("filter").value;
+
+      let rows = DATA.pilgrims.slice();
+
+      if (filter === "present") rows = rows.filter(p => p.status === "present");
+      if (filter === "missing") rows = rows.filter(p => p.status !== "present");
+
+      if (q) {
+        rows = rows.filter(p =>
+          p.id.toLowerCase().includes(q) ||
+          p.name.toLowerCase().includes(q) ||
+          p.nationality.toLowerCase().includes(q) ||
+          p.housing.toLowerCase().includes(q)
+        );
+      }
+
+      tbody.innerHTML = rows.map(p => `
+        <tr>
+          <td>${p.id}</td>
+          <td>${p.name}</td>
+          <td>${p.nationality}</td>
+          <td>${p.housing}</td>
+          <td>${statusBadge(p.status)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById("log-body");
+      const logs = DATA.logs.slice().reverse().slice(0, 8); // آخر 8 عمليات
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td>${l.time}</td>
+          <td>${l.id}</td>
+          <td>${l.action}</td>
+          <td>${l.location}</td>
+        </tr>
+      `).join("") || `
+        <tr><td colspan="4" style="color:var(--text-muted);">لا يوجد سجلات بعد.</td></tr>
+      `;
+    }
+
+    function showScanResult(p) {
+      const card = document.getElementById("scan-result");
+      const body = document.getElementById("result-body");
+      const badge = document.getElementById("result-badge");
+
+      card.style.display = "block";
+      body.innerHTML = `
+        <div><strong>الاسم:</strong> ${p.name}</div>
+        <div><strong>الجنسية:</strong> ${p.nationality}</div>
+        <div><strong>السكن:</strong> ${p.housing}</div>
+        <div><strong>آخر ظهور:</strong> ${p.lastSeen ? p.lastSeen : "—"}</div>
+      `;
+
+      if (p.status === "present") {
+        badge.className = "badge badge-success";
+        badge.textContent = "حاضر";
+      } else {
+        badge.className = "badge badge-error";
+        badge.textContent = "غير مؤكد";
+      }
+    }
+
+    function showErrorResult(msg) {
+      const card = document.getElementById("scan-result");
+      const body = document.getElementById("result-body");
+      const badge = document.getElementById("result-badge");
+      card.style.display = "block";
+      badge.className = "badge badge-error";
+      badge.textContent = "خطأ";
+      body.innerHTML = `<div style="color:#b91c1c;"><strong>${msg}</strong></div>`;
+    }
+
+    function logAction(id, action) {
+      DATA.logs.push({
+        time: nowHHMM(),
+        id,
+        action,
+        location: DATA.campaign.housing
+      });
+      // احتفظ بحد أقصى 80 سجل
+      if (DATA.logs.length > 80) DATA.logs.shift();
+      saveData(DATA);
+      renderLogs();
+      renderKPIs();
+      renderPilgrims();
+    }
+
+    function setPresence(id, isPresent) {
+      const p = findPilgrim(id);
+      if (!p) return showErrorResult("لا يوجد حاج بهذا الرقم ضمن هذه الحملة.");
+      p.status = isPresent ? "present" : "missing";
+      p.lastSeen = nowHHMM();
+      saveData(DATA);
+      showScanResult(p);
+      logAction(p.id, isPresent ? "تسجيل حضور" : "تسجيل خروج");
+    }
+
+    // ======= مسح QR =======
+    function onScanSuccess(decodedText) {
+      const id = (decodedText || "").trim();
+      if (!id) return;
+      lastScannedId = id;
+      const p = findPilgrim(id);
+      if (p) {
+        showScanResult(p);
+      } else {
+        showErrorResult("تم المسح ولكن الحاج غير موجود في قائمة هذه الحملة.");
+      }
+      renderKPIs();
+      // إيقاف تلقائي بعد نجاح المسح (لمنع تكرار)
+      if (scanner) scanner.stop().catch(() => {});
+    }
+
+    async function startScan() {
+      try {
+        if (!scanner) scanner = new Html5Qrcode("reader");
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: 250 },
+          onScanSuccess
+        );
+      } catch (e) {
+        showErrorResult("تعذّر تشغيل الكاميرا. جرّب HTTPS أو استخدم الإدخال اليدوي.");
+      }
+    }
+
+    async function stopScan() {
+      try {
+        if (scanner) await scanner.stop();
+      } catch {}
+    }
+
+    // ======= بث تنبيه =======
+    function broadcast() {
+      const t = document.getElementById("broadcast-type").value;
+      const hint = document.getElementById("broadcast-hint");
+
+      const msgs = {
+        bus: "🚌 تنبيه: موعد الحافلة بعد 20 دقيقة. الرجاء التوجه لنقطة التجمع.",
+        meet:"📍 تنبيه: نقطة التجمع عند بوابة المخيم C12.",
+        warn:"⚠ تنبيه: يوجد ازدحام في المسار الرئيسي. اتبع الإرشادات البديلة.",
+        general:"🔔 تنبيه عام: يرجى الالتزام بتعليمات المشرفين والحفاظ على المجموعة."
+      };
+
+      hint.textContent = "تم إرسال: " + msgs[t] + " (محاكاة)";
+      hint.style.color = "#065f46";
+    }
+
+    // ======= تهيئة =======
+    document.addEventListener("DOMContentLoaded", () => {
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      renderKPIs();
+      renderPilgrims();
+      renderLogs();
+
+      document.getElementById("btn-start-scan").addEventListener("click", startScan);
+      document.getElementById("btn-stop-scan").addEventListener("click", stopScan);
+
+      document.getElementById("btn-manual").addEventListener("click", () => {
+        const id = document.getElementById("manual-id").value;
+        lastScannedId = id;
+        const p = findPilgrim(id);
+        if (p) showScanResult(p);
+        else showErrorResult("لا يوجد حاج بهذا الرقم ضمن هذه الحملة.");
+        renderKPIs();
+      });
+
+      document.getElementById("btn-checkin").addEventListener("click", () => {
+        if (!lastScannedId) return;
+        setPresence(lastScannedId, true);
+      });
+
+      document.getElementById("btn-checkout").addEventListener("click", () => {
+        if (!lastScannedId) return;
+        setPresence(lastScannedId, false);
+      });
+
+      document.getElementById("search").addEventListener("input", renderPilgrims);
+      document.getElementById("filter").addEventListener("change", renderPilgrims);
+
+      document.getElementById("btn-broadcast").addEventListener("click", broadcast);
+    });
+  </script>
+</body>
+</html>

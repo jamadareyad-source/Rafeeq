@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>واجهة موظف الصحة – منصة رفيق</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+
+<body>
+  <div class="mobile-nav-overlay" onclick="toggleMobileMenu()"></div>
+  <nav>
+    <div class="brand">
+      <img src="Rafeeq/Rafeeq Logo.png" alt="شعار رفيق">
+      <span>منصة رفيق</span>
+    </div>
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="القائمة">☰</button>
+    <div>
+      <a href="index.html">الرئيسية</a>
+      <a href="features.html">المزايا</a>
+      <a href="dashboard.html">لوحة التحكم</a>
+      <a href="scan.html">مسح QR</a>
+      <a href="pilgrim-app.html">تطبيق الحاج</a>
+      <a href="campaign-admin.html">مسؤول الحملة</a>
+      <a href="field-officer.html">رجل الأمن</a>
+      <a href="health-staff.html" class="active">موظف الصحة</a>
+      <a href="loginPage.html">تسجيل الدخول</a>
+    </div>
+  </nav>
+  <script>
+    function toggleMobileMenu() {
+      document.querySelector('nav > div:last-child').classList.toggle('open');
+      document.querySelector('.mobile-nav-overlay').classList.toggle('open');
+    }
+  </script>
+
+  <div class="container">
+    <header class="page-header">
+      <div class="page-header-main">
+        <div class="chip">⚕️ واجهة موظف الصحة الميداني</div>
+        <h1>البلاغات الصحية + التحقق عبر QR</h1>
+        <p class="page-intro">
+          استعراض البلاغ الصحي وموقعه، التحقق من هوية الحاج عبر QR، وتسجيل الإجراء الطبي بسرعة.
+        </p>
+      </div>
+      <div class="page-header-meta">
+        <div id="clock">—</div>
+        <div>بيانات تجريبية – Demo</div>
+      </div>
+    </header>
+
+    <!-- بطاقة موظف الصحة -->
+    <section class="card staff-card">
+      <div class="staff-header">
+        <div>
+          <div class="staff-name">أخصائي / ناصر القحطاني</div>
+          <div class="staff-meta">
+            <span>الجهة: الهلال الأحمر السعودي</span>
+            <span>الوحدة: إسعاف ميداني 12</span>
+            <span>النطاق: منى – القطاع الشرقي</span>
+          </div>
+        </div>
+        <div class="staff-badges">
+          <span class="chip">الدور: صحي</span>
+          <span class="chip">المركبة: إسعاف</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIs -->
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-label">بلاغات صحية اليوم</div>
+        <div class="kpi-value"><span id="kpi-cases">0</span></div>
+        <div class="kpi-trend">ضمن النطاق (محاكاة)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">حالات عاجلة (Triage)</div>
+        <div class="kpi-value"><span id="kpi-urgent">0</span></div>
+        <div class="kpi-trend">تتطلب استجابة فورية</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">آخر مريض تم التحقق منه</div>
+        <div class="kpi-value"><span id="kpi-last">—</span></div>
+        <div class="kpi-trend" id="kpi-last-meta">بانتظار</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">متوسط زمن الاستجابة</div>
+        <div class="kpi-value"><span id="kpi-response">6.5</span> د</div>
+        <div class="kpi-trend">الهدف ≤ 10 د</div>
+      </article>
+    </section>
+
+    <section class="scan-layout">
+      <!-- QR / تحقق صحي -->
+      <div class="scan-panel">
+        <h2 class="section-title">مسح QR للتحقق من بيانات الحاج</h2>
+
+        <div class="qr-box">
+          <div id="reader" style="min-height:260px;"></div>
+        </div>
+
+        <div class="scan-actions">
+          <button class="btn btn-primary" id="btn-start">▶ بدء المسح</button>
+          <button class="btn btn-ghost" id="btn-stop">⏹ إيقاف</button>
+        </div>
+
+        <div class="card" style="margin-top:0.75rem;">
+          <div class="section-title" style="margin-top:0;">إدخال يدوي (Fallback)</div>
+          <div class="form-row">
+            <input id="manual-id" class="input" placeholder="مثال: P001">
+            <button class="btn btn-ghost" id="btn-manual">تحقق</button>
+          </div>
+          <div class="hint">إذا الكاميرا ما اشتغلت، استخدم الإدخال اليدوي.</div>
+        </div>
+
+        <div class="card verify-result" id="patient-card" style="display:none;">
+          <div class="result-head">
+            <div class="result-title">بطاقة المريض (محاكاة)</div>
+            <span class="badge" id="patient-badge">—</span>
+          </div>
+          <div class="result-body" id="patient-body"></div>
+
+          <h3 class="section-title">تقييم الحالة (Triage)</h3>
+          <div class="triage-row">
+            <button class="btn btn-primary" id="triage-urgent">🔴 عاجل</button>
+            <button class="btn btn-ghost" id="triage-medium">🟠 متوسط</button>
+            <button class="btn btn-ghost" id="triage-low">🟢 بسيط</button>
+          </div>
+
+          <h3 class="section-title">إجراء سريع</h3>
+          <div class="triage-row">
+            <button class="btn btn-primary" id="btn-refer-hospital">🏥 تحويل لمستشفى</button>
+            <button class="btn btn-ghost" id="btn-close-case">✅ إغلاق البلاغ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- موقع البلاغ الصحي + خريطة + سجل -->
+      <div class="card">
+        <div class="incident-head">
+          <h2 class="section-title" style="margin-top:0;">بلاغ صحي نشط + موقع البلاغ</h2>
+          <button class="btn btn-ghost" id="btn-new-incident">🔄 بلاغ جديد</button>
+        </div>
+
+        <div class="incident-card" id="incident-card">
+          <div class="incident-row">
+            <span class="chip" id="incident-type">⚕️ بلاغ صحي</span>
+            <span class="incident-meta" id="incident-time">منذ 2 دقائق</span>
+          </div>
+          <div class="incident-title" id="incident-title">إغماء – منى – قرب مخيم C12</div>
+          <div class="incident-desc" id="incident-desc">
+            المريض يعاني من دوخة شديدة واحتمال جفاف. الرجاء إرسال إسعاف ميداني فورًا.
+          </div>
+          <div class="incident-actions">
+            <button class="btn btn-primary" id="btn-route">🧭 توجيه للموقع</button>
+            <button class="btn btn-ghost" id="btn-update-loc">📍 تحديث موقعي</button>
+          </div>
+        </div>
+
+        <div class="map-box health-map" id="map">
+          <div class="map-grid"></div>
+
+          <!-- Pin البلاغ -->
+          <div class="map-pin" id="incident-pin" style="top: 44%; right: 26%;"></div>
+          <div class="map-label" id="incident-label" style="top: 38%; right: 18%;">منى – مخيم C12</div>
+
+          <!-- Pin موظف الصحة -->
+          <div class="map-pin green" id="staff-pin" style="top: 62%; right: 58%;"></div>
+          <div class="map-label" id="staff-label" style="top: 56%; right: 50%;">موقعي الحالي</div>
+        </div>
+
+        <div class="hint" id="route-hint">اضغط “توجيه للموقع” لعرض اتجاه مبدئي (محاكاة).</div>
+
+        <h2 class="section-title">سجل آخر البلاغات/الزيارات</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>النوع</th>
+                <th>المرجع</th>
+                <th>الموقع</th>
+                <th>الإجراء</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>رفيق – واجهة موظف الصحة (Demo)</footer>
+
+  <script>
+    // ===== بيانات محاكاة "بطاقة المريض" =====
+    const LOCAL_PATIENTS = {
+      "P001": { name:"أحمد خان", nationality:"باكستان", age: 61, chronic:"ضغط", allergies:"لا يوجد", meds:"—", status:"OK" },
+      "P002": { name:"محمد ياسين", nationality:"مصر", age: 48, chronic:"سكري", allergies:"بنسلين", meds:"Metformin", status:"OK" },
+      "P003": { name:"فاطمة علي", nationality:"إندونيسيا", age: 37, chronic:"—", allergies:"—", meds:"—", status:"OK" }
+    };
+
+    // ===== تخزين محلي للسجل + مؤشرات =====
+    const LOG_KEY = "RAFEQ_HEALTH_LOG_v1";
+    const KPI_KEY = "RAFEQ_HEALTH_KPI_v1";
+
+    function loadLogs(){ try{return JSON.parse(localStorage.getItem(LOG_KEY)||"[]");}catch{return[];} }
+    function saveLogs(a){ localStorage.setItem(LOG_KEY, JSON.stringify(a)); }
+
+    function loadKPIs(){
+      try { return JSON.parse(localStorage.getItem(KPI_KEY) || '{"cases":0,"urgent":0,"response":6.5}'); }
+      catch { return { cases:0, urgent:0, response:6.5 }; }
+    }
+    function saveKPIs(k){ localStorage.setItem(KPI_KEY, JSON.stringify(k)); }
+
+    let logs = loadLogs();
+    let kpis = loadKPIs();
+
+    let scanner = null;
+    let lastId = null;
+
+    // ===== ساعة =====
+    function hhmm(){
+      const d=new Date();
+      return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    }
+    function tickClock(){
+      document.getElementById("clock").textContent = "الوقت: " + hhmm();
+    }
+
+    // ===== واجهة =====
+    function renderKPIs(){
+      document.getElementById("kpi-cases").textContent = kpis.cases;
+      document.getElementById("kpi-urgent").textContent = kpis.urgent;
+      document.getElementById("kpi-response").textContent = (kpis.response).toFixed(1);
+
+      document.getElementById("kpi-last").textContent = lastId ? lastId : "—";
+      document.getElementById("kpi-last-meta").textContent = lastId ? ("آخر تحديث: "+hhmm()) : "بانتظار";
+    }
+
+    function renderLogs(){
+      const tbody=document.getElementById("log-body");
+      const view=logs.slice().reverse().slice(0, 10);
+      tbody.innerHTML = view.map(l=>`
+        <tr>
+          <td>${l.time}</td>
+          <td>${l.type}</td>
+          <td>${l.ref}</td>
+          <td>${l.location}</td>
+          <td>${l.action}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--text-muted);">لا توجد سجلات بعد.</td></tr>`;
+    }
+
+    function addLog(entry){
+      logs.push(entry);
+      if(logs.length>120) logs.shift();
+      saveLogs(logs);
+      renderLogs();
+    }
+
+    function showPatient(id, p){
+      const card = document.getElementById("patient-card");
+      const body = document.getElementById("patient-body");
+      const badge = document.getElementById("patient-badge");
+
+      card.style.display="block";
+      lastId=id;
+
+      badge.className="badge badge-success";
+      badge.textContent="جاهز";
+
+      body.innerHTML = `
+        <div><strong>الهوية:</strong> ${id}</div>
+        <div><strong>الاسم:</strong> ${p.name}</div>
+        <div><strong>الجنسية:</strong> ${p.nationality}</div>
+        <div><strong>العمر:</strong> ${p.age}</div>
+        <div><strong>أمراض مزمنة:</strong> ${p.chronic}</div>
+        <div><strong>حساسية:</strong> ${p.allergies}</div>
+        <div><strong>أدوية:</strong> ${p.meds}</div>
+      `;
+
+      renderKPIs();
+    }
+
+    function showError(msg){
+      const card = document.getElementById("patient-card");
+      card.style.display="block";
+      document.getElementById("patient-badge").className="badge badge-error";
+      document.getElementById("patient-badge").textContent="غير متاح";
+      document.getElementById("patient-body").innerHTML = `<div style="color:#b91c1c;"><strong>${msg}</strong></div>`;
+    }
+
+    function verify(id){
+      const norm=(id||"").trim().toUpperCase();
+      if(!norm) return;
+      const p=LOCAL_PATIENTS[norm];
+      if(p) showPatient(norm,p);
+      else {
+        lastId=norm;
+        showError("لا توجد بيانات صحية لهذا الرقم في النسخة التجريبية.");
+        renderKPIs();
+      }
+    }
+
+    // ===== QR =====
+    async function startScan(){
+      try{
+        if(!scanner) scanner=new Html5Qrcode("reader");
+        await scanner.start(
+          { facingMode:"environment" },
+          { fps:10, qrbox:250 },
+          (decodedText)=>{
+            verify(decodedText);
+            if(scanner) scanner.stop().catch(()=>{});
+          }
+        );
+      }catch(e){
+        showError("تعذر تشغيل الكاميرا. استخدم الإدخال اليدوي.");
+      }
+    }
+    async function stopScan(){ try{ if(scanner) await scanner.stop(); }catch{} }
+
+    // ===== بلاغ صحي + خريطة =====
+    const HEALTH_INCIDENTS = [
+      { title:"إغماء – منى – قرب مخيم C12", label:"منى – مخيم C12", top:44, right:26,
+        desc:"المريض يعاني من دوخة شديدة واحتمال جفاف. الرجاء إرسال إسعاف ميداني فورًا.", age:"منذ 2 دقائق" },
+      { title:"ضيق تنفس – عرفات – المنطقة B", label:"عرفات – المنطقة B", top:54, right:18,
+        desc:"ضيق تنفس مع تاريخ ربو. يلزم أكسجين وتقييم فوري.", age:"منذ 1 دقيقة" },
+      { title:"هبوط سكر – مزدلفة – ممر 7", label:"مزدلفة – ممر 7", top:66, right:56,
+        desc:"مريض سكري، علامات تعرّق ورجفة. يلزم فحص سريع وتدخل.", age:"منذ 4 دقائق" },
+      { title:"إصابة سقوط – الجمرات – المدخل العلوي", label:"الجمرات – مدخل علوي", top:38, right:68,
+        desc:"اشتباه التواء/كسر بسيط. يلزم تثبيت ونقل عند الحاجة.", age:"منذ 6 دقائق" }
+    ];
+
+    let current = HEALTH_INCIDENTS[0];
+
+    function setIncident(inc){
+      current=inc;
+      document.getElementById("incident-title").textContent=inc.title;
+      document.getElementById("incident-desc").textContent=inc.desc;
+      document.getElementById("incident-time").textContent=inc.age;
+
+      const pin=document.getElementById("incident-pin");
+      const lab=document.getElementById("incident-label");
+      pin.style.top = inc.top+"%";
+      pin.style.right = inc.right+"%";
+      lab.style.top = (inc.top-6)+"%";
+      lab.style.right = (inc.right-8)+"%";
+      lab.textContent = inc.label;
+
+      // سجّل البلاغ كحالة واردة (محاكاة)
+      kpis.cases += 1;
+      // محاكاة زمن استجابة
+      kpis.response = Math.min(12, Math.max(4, kpis.response + (Math.random()-0.5)*0.8));
+      saveKPIs(kpis);
+
+      addLog({
+        time: hhmm(),
+        type: "بلاغ صحي",
+        ref: inc.title,
+        location: inc.label,
+        action: '<span class="badge badge-error">نشط</span>'
+      });
+
+      renderKPIs();
+    }
+
+    function moveStaffPin(){
+      const pin=document.getElementById("staff-pin");
+      const lab=document.getElementById("staff-label");
+      const baseTop=62, baseRight=58;
+      const t=baseTop + (Math.random()*6 - 3);
+      const r=baseRight + (Math.random()*6 - 3);
+      pin.style.top=t+"%";
+      pin.style.right=r+"%";
+      lab.style.top=(t-6)+"%";
+      lab.style.right=(r-8)+"%";
+      lab.textContent="موقعي الحالي (محدث)";
+    }
+
+    function routeHint(){
+      const hint=document.getElementById("route-hint");
+      hint.textContent = `🧭 (محاكاة) تم إنشاء مسار إسعافي إلى: ${current.label}`;
+      hint.style.color="#065f46";
+    }
+
+    // ===== Triage & actions =====
+    function triage(level){
+      if(!lastId) return alert("افحص هوية المريض أولاً (QR).");
+
+      if(level==="urgent") kpis.urgent += 1;
+      saveKPIs(kpis);
+
+      addLog({
+        time: hhmm(),
+        type: "Triage",
+        ref: lastId,
+        location: current.label,
+        action: level==="urgent"
+          ? '<span class="badge badge-error">🔴 عاجل</span>'
+          : level==="medium"
+            ? '<span class="badge" style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;">🟠 متوسط</span>'
+            : '<span class="badge badge-success">🟢 بسيط</span>'
+      });
+
+      renderKPIs();
+    }
+
+    function referHospital(){
+      if(!lastId) return alert("اختر مريض أولاً.");
+      addLog({
+        time: hhmm(),
+        type: "إجراء",
+        ref: lastId,
+        location: current.label,
+        action: '<span class="badge badge-error">🏥 تحويل</span>'
+      });
+    }
+
+    function closeCase(){
+      addLog({
+        time: hhmm(),
+        type: "إجراء",
+        ref: current.title,
+        location: current.label,
+        action: '<span class="badge badge-success">✅ إغلاق</span>'
+      });
+    }
+
+    // ===== تشغيل الصفحة =====
+    document.addEventListener("DOMContentLoaded", ()=>{
+      tickClock();
+      setInterval(tickClock, 15000);
+
+      renderKPIs();
+      renderLogs();
+      setIncident(current);
+
+      document.getElementById("btn-start").addEventListener("click", startScan);
+      document.getElementById("btn-stop").addEventListener("click", stopScan);
+      document.getElementById("btn-manual").addEventListener("click", ()=>verify(document.getElementById("manual-id").value));
+
+      document.getElementById("btn-new-incident").addEventListener("click", ()=>{
+        const inc=HEALTH_INCIDENTS[Math.floor(Math.random()*HEALTH_INCIDENTS.length)];
+        setIncident(inc);
+      });
+
+      document.getElementById("btn-update-loc").addEventListener("click", moveStaffPin);
+      document.getElementById("btn-route").addEventListener("click", routeHint);
+
+      document.getElementById("triage-urgent").addEventListener("click", ()=>triage("urgent"));
+      document.getElementById("triage-medium").addEventListener("click", ()=>triage("medium"));
+      document.getElementById("triage-low").addEventListener("click", ()=>triage("low"));
+
+      document.getElementById("btn-refer-hospital").addEventListener("click", referHospital);
+      document.getElementById("btn-close-case").addEventListener("click", closeCase);
+    });
+  </script>
+</body>
+</html>
